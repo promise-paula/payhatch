@@ -1,0 +1,42 @@
+/* Following a payment back: two open records on paper, then a hatch that opens on nothing. */
+.finder { padding-block: 0.5rem 2.5rem; } @media (min-width: 64rem) { .finder { padding-top: 1rem; } }
+.find .lede { margin-top: 0.75rem; max-width: 42rem; }
+.finder fieldset { margin-top: 1.75rem; }
+.finder legend { margin-bottom: 0.625rem; font-weight: 650; }
+.picks { display: grid; gap: 1rem; margin-bottom: 1.75rem; } @media (min-width: 40rem) { .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 64rem) { .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+.pick { justify-content: flex-start; gap: 0.875rem; padding: 0.625rem 1rem; cursor: pointer; font-weight: 500; }
+.pick input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
+.pick b { font-weight: 750; } .pick small { display: block; margin-top: 0.125rem; font-size: 0.875rem; color: var(--ink-2); }
+.pick:has(:checked) { border-color: var(--ink); --side: var(--ink); } .pick:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; } .pick :focus-visible { outline: none; }
+@media (max-width: 27rem) { .finder > .keycap { width: 100%; } }
+
+.trail { display: grid; gap: 2.25rem 2rem; margin-top: 2.75rem; }
+@media (min-width: 64rem) { .trail { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trail > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; } }
+.where { color: var(--ink-2); font-weight: 550; }
+.trail h2 { margin-bottom: 0.875rem; font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); line-height: 1.2; letter-spacing: -0.018em; }
+.found { padding: 1.25rem; min-height: 10.5rem; }
+.trail li > .found { background: var(--paper); border-top: 3px solid var(--cut); box-shadow: inset 0 0 0 1px var(--paper-edge); }
+.trail li:is([data-state="unread"], [data-state="reading"]) > .found { background: none; border-top: 0; box-shadow: none; outline: 2px dashed var(--rule); outline-offset: -2px; }
+.hint { color: var(--ink-2); } .mouth .hint { color: var(--chalk-2); }
+.answer { margin-bottom: 0.5rem; font-family: var(--slab); font-size: 1.625rem; line-height: 1.15; font-weight: 640; letter-spacing: -0.022em; }
+.source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: 0.375rem; font-size: 0.9375rem; color: var(--ink-2); }
+.source .textlink { color: var(--ink); }
+/* With room, the three records stand on the counter, and the way to check each one is on its edge. */
+@media (min-width: 64rem) {
+  .find { overflow-x: clip; } .finder { padding-bottom: 0; }
+  .trail { position: relative; }
+  .trail::after { content: ""; position: absolute; inset: auto calc(50% - 50vw) 0; height: 4rem; background: linear-gradient(var(--steel-lit), var(--steel) 0.5rem, var(--steel-low)); border-top: 2px solid oklch(0.74 0.05 162); box-shadow: 0 1rem 1.25rem -0.75rem oklch(0.08 0.02 168 / 0.8); }
+  .trail .source { position: relative; z-index: 1; height: 4rem; margin: 0; color: var(--chalk-2); } .trail .source .textlink { color: var(--chalk); text-decoration-color: var(--chalk-2); } .trail .source :focus-visible { outline-color: var(--lamp); }
+  .trail .frame { border-radius: 0.375rem 0.375rem 0 0; }
+}
+
+/* The last hatch stays shut until its record has been read. */
+.trail .frame { border-radius: 0.375rem; padding: 0.625rem; }
+.trail .mouth { --open: 2.25rem; height: 100%; } .trail .slats { animation: none; transform: none; }
+.trail [data-state="read"] .slats, .trail [data-state="failed"] .slats { transform: translateY(calc(var(--open) - 100%)); }
+.trail .mouth .found { padding: 1rem 1.125rem 1.25rem; min-height: 9rem; } .trail .mouth .answer { font-size: 2.25rem; }
+@media (prefers-reduced-motion: no-preference) { .trail .slats { transition: transform 700ms cubic-bezier(0.62, 0.02, 0.18, 1); } }
+
+.end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2rem;  }
+.end h2 span { display: block; } .end p { margin-top: 0.75rem; max-width: 36rem; color: var(--chalk-2); }
+.floor .end { padding-block: 2.5rem 3rem; }

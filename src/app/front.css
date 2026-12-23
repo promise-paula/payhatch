@@ -1,0 +1,81 @@
+/* The landing page only. Shared parts are in globals.css. */
+.front h1 { font-size: clamp(2.25rem, 1.42rem + 3.55vw, 4.25rem); line-height: 1.04; letter-spacing: -0.034em; }
+.front h1 span { display: block; }
+.front h1 span + span { margin-top: 0.22em; }
+@media (min-width: 64rem) { .front h1 { letter-spacing: -0.028em; word-spacing: 0.05em; } }
+
+/* First screen: everything on both sides stands on the counter. */
+.opening { background: linear-gradient(var(--wall) 55%, var(--wall-low)); }
+.opening .page { display: grid; gap: 2.25rem 2rem; padding-top: 1rem; }
+.pitch .lede { margin-top: 1.25rem; max-width: 34rem; }
+.pitch .do { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; padding-bottom: 0.4rem; }
+.needs { margin-top: 1rem; color: var(--ink-2); font-weight: 550; }
+@media (max-width: 27rem) { .pitch .keycap { width: 100%; } }
+@media (min-width: 64rem) {
+  .opening .page { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; padding-top: 1.5rem; }
+  .pitch { grid-column: 1 / 7; padding-bottom: 1.5rem; } .pitch .do { padding-bottom: 0; } .needs { display: none; } .hatchway { grid-column: 7 / 13; }
+}
+
+.hatchway { min-width: 0; }
+.unseen { padding: 1.5rem 1rem 0; color: var(--chalk-2); }
+.unseen b { display: block; font-family: var(--slab); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.015em; color: var(--chalk); }
+.handed { display: grid; gap: 0.75rem; padding: 1.25rem 0.75rem 0; }
+@media (min-width: 30rem) { .handed { grid-template-columns: 1fr 1fr; gap: 1rem; padding-inline: 1rem; } }
+@media (min-width: 40rem) { .unseen { padding: 1.75rem 1.5rem 0; } .handed { padding: 1.75rem 1.5rem 0; gap: 1.5rem; } }
+/* Three or more: narrow envelopes side by side, or flat ones stacked when there is no room. */
+.hatchway .mouth { container-type: inline-size; }
+.handed:not([data-count="1"], [data-count="2"]) { grid-template-columns: 1fr; gap: 0.75rem; }
+.handed:not([data-count="1"], [data-count="2"]) .sum { font-size: 2.25rem; white-space: nowrap; }
+@container (max-width: 33.99rem) {
+  .handed:not([data-count="1"], [data-count="2"]) .envelope { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.75rem; padding: 0.75rem 0.75rem 0; }
+  .handed:not([data-count="1"], [data-count="2"]) .flap, .handed:not([data-count="1"], [data-count="2"]) dl div + div { display: none; }
+  .handed:not([data-count="1"], [data-count="2"]) dl { margin: 0; text-align: right; } .handed:not([data-count="1"], [data-count="2"]) dl div { display: block; }
+  .handed:not([data-count="1"], [data-count="2"]) .receipt { grid-column: 1 / -1; padding-top: 0; }
+}
+@container (max-width: 17rem) {
+  .handed:not([data-count="1"], [data-count="2"]) .sum { font-size: 1.75rem; } .handed:not([data-count="1"], [data-count="2"]) .window { padding-inline: 0.5rem; }
+  .handed:not([data-count="1"], [data-count="2"]) dd { font-size: 0.875rem; white-space: nowrap; }
+}
+@container (min-width: 34rem) {
+  .handed:not([data-count="1"], [data-count="2"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 1.5rem; }
+  .handed:not([data-count="1"], [data-count="2"]) .envelope { padding-inline: 0.75rem; }
+  .handed:not([data-count="1"], [data-count="2"]) .receipt { flex-wrap: wrap; row-gap: 0; padding-top: 0.625rem; }
+}
+
+@media (max-width: 63.99rem) { .front .ledge p:first-child { display: none; } }
+@media (min-width: 64rem) { .hatchway .envelope { padding-bottom: 1.8125rem; } .front .ledge .page { display: grid; column-gap: 2rem; grid-template-columns: repeat(12, minmax(0, 1fr)); } .front .ledge p { grid-column: 1 / 7; } .front .ledge p + p { grid-column: 7 / 13; } }
+
+/* What shows and what doesn't. */
+.sight { background: oklch(0.225 0.038 168); color: var(--chalk); }
+.sight .page, .steps .page { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); }
+.sight .lede { margin: 1rem 0 0.5rem; color: var(--chalk-2); }
+.record { margin-top: 2rem; }
+.record h3 { padding: 0 0 0.75rem; }
+.record dl { display: grid; }
+.record dl > div { display: grid; gap: 0.125rem 2rem; padding: 0.9375rem 0; border-top: 1px solid oklch(0.5 0.04 165); }
+.record dt { font-weight: 650; font-size: 1.0625rem; } .record dd { color: var(--chalk-2); }
+.record.open { margin: 2.25rem -1rem 0; padding: 1.75rem 1rem 0.5rem; background: var(--paper); color: var(--ink); border-top: 3px solid oklch(1 0 0); }
+.record.open dl > div { border-top-color: var(--paper-edge); } .record.open dd { color: var(--ink-2); }
+@media (min-width: 40rem) { .record dl > div { grid-template-columns: 1.15fr 1fr; } .record.open { margin-inline: 0; padding: 2rem 2rem 0.75rem; } .record.closed { padding-inline: 2rem; } }
+@media (min-width: 64rem) { .sight .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; align-items: start; } .sight header { grid-column: 1 / 5; position: sticky; top: 2rem; } .sight .both { grid-column: 5 / 13; } .record.closed { margin-top: 0; } }
+
+.steps ol { display: grid; gap: 2rem; margin-top: 2.25rem; }
+.steps li p { margin-top: 0.5rem; max-width: 34rem; }
+.steps li { padding-top: 1rem; border-top: 3px solid var(--ink); }
+@media (min-width: 64rem) { .steps ol { grid-template-columns: repeat(3, 1fr); column-gap: 2rem; } }
+.why { display: grid; gap: 2.25rem 2rem; margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+.why p { margin-top: 0.75rem; max-width: 36rem; }
+@media (min-width: 64rem) { .why { grid-template-columns: 1fr 1fr; } }
+
+.begin { background: linear-gradient(var(--steel), var(--steel-low)); border-top: 2px solid oklch(0.74 0.05 162); color: var(--chalk); }
+.begin .page { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
+.begin .lede { margin: 1rem 0 1.75rem; max-width: 34rem; }
+@media (min-width: 64rem) { .begin .page { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; align-items: start; } .begin .lede { margin-top: 0.4rem; } }
+@media (max-width: 27rem) { .begin .keycap { width: 100%; } }
+
+/* The stamps land as the shutter settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .handed .stamp { animation-delay: 860ms; }
+  .handed .envelope + .envelope .stamp { animation-delay: 930ms; }
+  .handed .envelope + .envelope + .envelope .stamp { animation-delay: 980ms; }
+}

@@ -122,6 +122,10 @@
 .tick i { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--mouth-rule); }
 [data-live] .tick i { background: var(--lamp); box-shadow: 0 0 0 0.25rem oklch(0.83 0.135 78 / 0.22), 0 0 0.875rem oklch(0.83 0.135 78 / 0.8); }
 
+/* The replay: what it is, and the clock it runs on. */
+.tag { margin-bottom: 1.125rem; font-weight: 600; font-size: 0.9375rem; color: var(--ink-2); }
+.pace { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding-top: 0.875rem; border-top: 1px solid var(--mouth-rule); } .pace span { font-size: 0.9375rem; color: var(--chalk-2); }
+
 /* The end of the story: what the people paid can see. */
 .outside { padding-block: 0.75rem; }
 .outside h2 { font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem); }

@@ -84,12 +84,12 @@ export function Total({ run }: { run: Run }) {
 }
 
 /** On the closed shutter: what is happening behind it. The shutter lifts only once the USDT is there. */
-export function Plate({ run }: { run: Run }) {
+export function Plate({ run, now }: { run: Run; now?: number }) {
   const f = run.fund!, sent = f.state === "sent", n = run.people.length;
   return (
     <div className="plate" data-live={sent || undefined}>
       <p className="swap"><span className="sum">{showZec(BigInt(f.zats))} <small>ZEC</small></span><span className="into">{sent ? "is becoming" : "pays"}</span><span className="sum">{showUsdt(totalUnits(run.people))} <small>USDT</small></span></p>
-      <p className="tick"><i aria-hidden="true" /><span>{sent ? <>For {people(n)}{f.at.approved ? <>, <Elapsed from={f.at.approved} /> so far</> : null}</> : `One payment, for ${people(n)}`}</span></p>
+      <p className="tick"><i aria-hidden="true" /><span>{sent ? <>For {people(n)}{f.at.approved ? <>, {now ? length(Math.max(0, Math.floor((now - Date.parse(f.at.approved)) / 1000))) : <Elapsed from={f.at.approved} />} so far</> : null}</> : `One payment, for ${people(n)}`}</span></p>
     </div>
   );
 }

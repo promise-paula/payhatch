@@ -21,7 +21,7 @@ export function Paid({ tx, at, local }: { tx?: string; at?: string; local?: bool
 
 const WORD = { waiting: "Waiting", sending: "On its way", failed: "Not paid" };
 /** One person on the counter. The name stays on the dark side: nobody outside sees it. */
-export function Packet({ p, n, over }: { p: Payment; n: number; over: boolean }) {
+export function Packet({ p, n, over, local = true }: { p: Payment; n: number; over: boolean; local?: boolean }) {
   const sum = showUsdt(BigInt(p.units));
   return (
     <li className="place" data-state={p.state}>
@@ -30,7 +30,7 @@ export function Packet({ p, n, over }: { p: Payment; n: number; over: boolean })
         {p.state === "waiting" ? null : <Flap />}
         <div className="window"><p className="sum" style={{ "--len": Math.max(sum.length, 4) } as React.CSSProperties}>{sum} <small>USDT</small></p></div>
         <dl><div><dt>To</dt><dd title={p.address}>{shortAddress(p.address)}</dd></div></dl>
-        {p.state === "paid" ? <Paid tx={p.tx} at={p.paidAt} local /> : <p className="receipt"><b>{over && p.state === "waiting" ? "Not sent" : WORD[p.state]}</b></p>}
+        {p.state === "paid" ? <Paid tx={p.tx} at={p.paidAt} local={local} /> : <p className="receipt"><b>{over && p.state === "waiting" ? "Not sent" : WORD[p.state]}</b></p>}
         {p.problem ? <p className="fine reason">{p.problem}</p> : null}
       </div>
     </li>

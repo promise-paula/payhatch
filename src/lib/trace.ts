@@ -40,7 +40,7 @@ export function askedBy(logs: string[], to: string): string | null {
   const out = events.find((e) => e.event === "ft_withdraw" && e.msg?.toLowerCase().includes(to.toLowerCase()));
   return events.find((e) => e.event === "transfer" && !!out?.account_id && e.receiver_id === out.account_id)?.account_id ?? null;
 }
-export interface NearReceipt { receipts_outcome: { outcome: { logs: string[] } }[] }
+export interface NearReceipt { receipts_outcome: { outcome: { executor_id?: string; logs: string[] } }[] }
 export const fetchNear = (tx: string) => rpc<NearReceipt>(["https://archival-rpc.mainnet.fastnear.com", "https://rpc.mainnet.near.org"], "EXPERIMENTAL_tx_status", { tx_hash: tx, sender_account_id: "intents.near", wait_until: "NONE" });
 type Payout = { near: string; to: string };
 /** Reads the chosen payout first, then the others on the list, to see which of them the same account asked for. */

@@ -9,12 +9,15 @@ import { fetchBnb, fetchNear, fetchZcash, paidIn, readNear, readPublicPart, type
 
 const dir = new URL("./records/", import.meta.url), saved = process.argv.includes("--saved"), save = process.argv.includes("--save");
 if (save) mkdirSync(dir, { recursive: true });
-async function record<T>(file: string, live: () => Promise<T>): Promise<T> {
+async function record<T>(file: string, live: () => Promise<T>, keep: (r: T) => unknown = (r) => r): Promise<T> {
   if (saved) return JSON.parse(readFileSync(new URL(file, dir), "utf8")) as T;
   const r = await live();
-  if (save) writeFileSync(new URL(file, dir), JSON.stringify(r, null, 1) + "\n");
+  if (save) writeFileSync(new URL(file, dir), JSON.stringify(keep(r), null, 1) + "\n");
   return r;
 }
+/** The part of a NEAR record that says what happened: every contract's event log, without the call arguments. */
+const outcome = (r: NearReceipt) => ({ receipts_outcome: r.receipts_outcome.map(({ outcome: o }) => ({ outcome: { executor_id: o.executor_id, logs: o.logs } })) });
+
 let failed = 0;
 const check = (ok: boolean, line: string) => { if (!ok) failed++; console.log(`${ok ? "  ok  " : " FAIL "} ${line}`); };
 
@@ -29,7 +32,7 @@ for (const p of proof.payouts) {
 check(senders.size === 1, "one swap contract sent all of them");
 
 console.log("\nNEAR: who asked for those payments?");
-const near = await readNear(proof.payouts[0]!, proof.payouts, (tx) => record<NearReceipt>(`near-${proof.payouts.find((p) => p.near === tx)!.id}.json`, () => fetchNear(tx)));
+const near = await readNear(proof.payouts[0]!, proof.payouts, (tx) => record<NearReceipt>(`near-${proof.payouts.find((p) => p.near === tx)!.id}.json`, () => fetchNear(tx), outcome));
 check(near.paid === proof.payouts.length, `throwaway account ${near.account} asked for ${near.paid} of ${near.of}`);
 check(near.zcashAddresses === 0, `Zcash addresses in those records: ${near.zcashAddresses}`);
 

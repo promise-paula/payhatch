@@ -1,0 +1,22 @@
+# Payhatch
+
+> Pay a whole group in USDT. Nobody you pay can see your wallet.
+
+Write who gets what, then approve one shielded ZEC payment in Noir Wallet. A swap through NEAR Intents turns it into USDT in a throwaway account made in the browser, and that account sends each person their exact amount on BNB Chain. No Payhatch server holds money or keys.
+
+## Status
+
+- Done with real money on 23 December 2026: one approval of 0.001547 shielded ZEC paid three of our own test accounts exactly 0.30, 0.35 and 0.40 USDT. The Zcash transaction 192ca4884ecefe0381201a6280e5848d4fedf8d42a21053a5cd1de6e29c1e4e3 has 0 public inputs.
+- Not done with real money: returning leftovers. It is tested with a stand-in wallet and swap service.
+- Not audited.
+
+## Pages
+
+- [Pay people](/pay): write a list and see its full cost in ZEC. No wallet is needed until you pay.
+- [Find the payer](/find): follow a real group payment back through BNB Chain, NEAR and Zcash, read live.
+
+## What others can still see
+
+- Each address, amount and time is public on BNB Chain.
+- People on one list can be linked to each other through NEAR's public records.
+- The swap service sees the addresses paid and the payer's internet address.

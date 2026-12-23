@@ -18,14 +18,16 @@ async function rpc<T>(urls: string[], method: string, params: unknown): Promise<
 }
 
 export interface BnbRecord { ok: boolean; sender: string; to: string; units: string; block: number }
-export async function readBnb(tx: string, to: string): Promise<BnbRecord> {
-  const r = await rpc<{ status: string; blockNumber: string; logs: { address: string; topics: string[]; data: string }[] }>(
-    ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"], "eth_getTransactionReceipt", [tx]);
+export interface BnbReceipt { status: string; blockNumber: string; logs: { address: string; topics: string[]; data: string }[] }
+/** The one USDT transfer to this person in a BNB Chain receipt, and who sent it. */
+export function paidIn(r: BnbReceipt, to: string): BnbRecord {
   const at = (t?: string) => `0x${(t ?? "").slice(-40)}`;
   const log = r.logs.find((l) => l.address.toLowerCase() === USDT_BSC && l.topics[0] === TRANSFER && at(l.topics[2]) === to.toLowerCase());
   if (!log) throw new Error("No USDT payment in this transaction");
   return { ok: r.status === "0x1", sender: at(log.topics[1]), to: at(log.topics[2]), units: BigInt(log.data).toString(), block: Number(r.blockNumber) };
 }
+export const fetchBnb = (tx: string) => rpc<BnbReceipt>(["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"], "eth_getTransactionReceipt", [tx]);
+export const readBnb = async (tx: string, to: string) => paidIn(await fetchBnb(tx), to);
 
 export interface NearRecord { account: string; paid: number; of: number; zcashAddresses: number }
 type Entry = { account_id?: string; receiver_id?: string; msg?: string };
@@ -38,11 +40,13 @@ export function askedBy(logs: string[], to: string): string | null {
   const out = events.find((e) => e.event === "ft_withdraw" && e.msg?.toLowerCase().includes(to.toLowerCase()));
   return events.find((e) => e.event === "transfer" && !!out?.account_id && e.receiver_id === out.account_id)?.account_id ?? null;
 }
+export interface NearReceipt { receipts_outcome: { outcome: { logs: string[] } }[] }
+export const fetchNear = (tx: string) => rpc<NearReceipt>(["https://archival-rpc.mainnet.fastnear.com", "https://rpc.mainnet.near.org"], "EXPERIMENTAL_tx_status", { tx_hash: tx, sender_account_id: "intents.near", wait_until: "NONE" });
+type Payout = { near: string; to: string };
 /** Reads the chosen payout first, then the others on the list, to see which of them the same account asked for. */
-export async function readNear(chosen: { near: string; to: string }, list: { near: string; to: string }[]): Promise<NearRecord> {
-  const read = async (p: { near: string; to: string }) => {
-    const r = await rpc<{ receipts_outcome: { outcome: { logs: string[] } }[] }>(
-      ["https://archival-rpc.mainnet.fastnear.com", "https://rpc.mainnet.near.org"], "EXPERIMENTAL_tx_status", { tx_hash: p.near, sender_account_id: "intents.near", wait_until: "NONE" });
+export async function readNear(chosen: Payout, list: Payout[], fetchOne = fetchNear): Promise<NearRecord> {
+  const read = async (p: Payout) => {
+    const r = await fetchOne(p.near);
     return { account: askedBy(r.receipts_outcome.flatMap((o) => o.outcome.logs), p.to), text: JSON.stringify(r) };
   };
   const [first, ...rest] = await Promise.all([chosen, ...list.filter((p) => p.near !== chosen.near)].map(read));
@@ -75,7 +79,7 @@ export function readPublicPart(raw: Buffer): Omit<ZcashRecord, "height"> {
   return { publicInputs, publicOutputs };
 }
 /** Asks a public Zcash server for the transaction (gRPC over HTTP/2). */
-export async function readZcash(tx: string): Promise<ZcashRecord> {
+export async function fetchZcash(tx: string): Promise<{ height: number; raw: Buffer }> {
   const hash = Buffer.from(tx, "hex").reverse(), msg = Buffer.concat([Buffer.from([0x1a, hash.length]), hash]);
   const frame = Buffer.concat([Buffer.from([0, 0, 0, 0, msg.length]), msg]);
   let last: unknown;
@@ -93,8 +97,12 @@ export async function readZcash(tx: string): Promise<ZcashRecord> {
       const b = body.subarray(5);
       let raw = Buffer.alloc(0), height = 0, i = 0, tag: number, v: number;
       while (i < b.length) { [tag, i] = varint(b, i); [v, i] = varint(b, i); if ((tag & 7) === 2) { if (tag >> 3 === 1) raw = Buffer.from(b.subarray(i, i + v)); i += v; } else if (tag >> 3 === 2) height = v; }
-      return { height, ...readPublicPart(raw) };
+      return { height, raw };
     } catch (e) { last = e; }
   }
   throw last;
+}
+export async function readZcash(tx: string): Promise<ZcashRecord> {
+  const { height, raw } = await fetchZcash(tx);
+  return { height, ...readPublicPart(raw) };
 }

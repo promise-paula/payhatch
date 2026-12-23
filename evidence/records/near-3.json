@@ -1,0 +1,139 @@
+{
+ "receipts_outcome": [
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": [
+     "EVENT_JSON:{\"standard\":\"dip4\",\"version\":\"0.4.3\",\"event\":\"transfer\",\"data\":[{\"intent_hash\":\"7wJkfkY6y7qGWjRBzeAGi73iTp2coHMm5wfuu6YdGafX\",\"account_id\":\"31ffce2cb53195352b26c63a0e638a540fbe99b0c503dd972fa37eb71a3c71a6\",\"receiver_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"tokens\":{\"nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\":\"410009879754460728\"}}]}",
+     "EVENT_JSON:{\"standard\":\"dip4\",\"version\":\"0.4.3\",\"event\":\"transfer\",\"data\":[{\"intent_hash\":\"CfYDYrNdQRiFmjQHonkUPRuRCbyPvEtTXghriqiKQpUf\",\"account_id\":\"824ffeb7b8a5c11a96845503894731aa87bad638c186f91e8f730a0552e7d4c4\",\"receiver_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"tokens\":{\"nep141:wrap.near\":\"4672897197730408955904\"}}]}",
+     "EVENT_JSON:{\"standard\":\"dip4\",\"version\":\"0.4.3\",\"event\":\"transfer\",\"data\":[{\"intent_hash\":\"De8VKomq8PFaJREEwfm9DhfqLYFCS5o61RBgGQseYFzt\",\"account_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"receiver_id\":\"609214950ce11a0c38e0d562c8575285fc29770a86cd16259831ab009b1392c6\",\"tokens\":{\"nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\":\"10009879754460728\"}}]}",
+     "EVENT_JSON:{\"standard\":\"dip4\",\"version\":\"0.4.3\",\"event\":\"storage_deposit\",\"data\":[{\"intent_hash\":\"De8VKomq8PFaJREEwfm9DhfqLYFCS5o61RBgGQseYFzt\",\"account_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"contract_id\":\"omni.bridge.near\",\"deposit_for_account_id\":\"81a8409041655e1a4396adfd33cf5568416057f27cc449d634464a2673210ddd\",\"amount\":\"4672897197730408955904\"}]}",
+     "EVENT_JSON:{\"standard\":\"dip4\",\"version\":\"0.4.3\",\"event\":\"ft_withdraw\",\"data\":[{\"intent_hash\":\"De8VKomq8PFaJREEwfm9DhfqLYFCS5o61RBgGQseYFzt\",\"account_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"token\":\"bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\",\"receiver_id\":\"omni.bridge.near\",\"amount\":\"400000000000000000\",\"msg\":\"{\\\"recipient\\\":\\\"bnb:0xb60B713AF9272869Ddf7b9711Ca4bA1978805Ac5\\\",\\\"fee\\\":\\\"0\\\",\\\"native_token_fee\\\":\\\"4672897197730408955904\\\",\\\"external_id\\\":\\\"4a7734d9-0bc1-48fa-92f5-23b06f072e31\\\"}\",\"min_gas\":\"37400000000000\"}]}",
+     "EVENT_JSON:{\"standard\":\"dip4\",\"version\":\"0.4.3\",\"event\":\"intents_executed\",\"data\":[{\"intent_hash\":\"7wJkfkY6y7qGWjRBzeAGi73iTp2coHMm5wfuu6YdGafX\",\"account_id\":\"31ffce2cb53195352b26c63a0e638a540fbe99b0c503dd972fa37eb71a3c71a6\",\"nonce\":\"Vij2xgAlKBKzQKdbhrfB9BhvFxoXWIOz9zvQwOWeV8E=\"},{\"intent_hash\":\"CfYDYrNdQRiFmjQHonkUPRuRCbyPvEtTXghriqiKQpUf\",\"account_id\":\"824ffeb7b8a5c11a96845503894731aa87bad638c186f91e8f730a0552e7d4c4\",\"nonce\":\"Vij2xgAlKBKzwBXJIorP8xh1lmC7Eolq2USUKHS3tW8=\"},{\"intent_hash\":\"De8VKomq8PFaJREEwfm9DhfqLYFCS5o61RBgGQseYFzt\",\"account_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"nonce\":\"Vij2xgAlKBKzAMKZG5jP8xhPdc1CUm+QLQqE3Bgd0Oc=\"}]}",
+     "EVENT_JSON:{\"standard\":\"nep245\",\"version\":\"1.0.0\",\"event\":\"mt_transfer\",\"data\":[{\"old_owner_id\":\"824ffeb7b8a5c11a96845503894731aa87bad638c186f91e8f730a0552e7d4c4\",\"new_owner_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"token_ids\":[\"nep141:wrap.near\"],\"amounts\":[\"4672897197730408955904\"]},{\"old_owner_id\":\"31ffce2cb53195352b26c63a0e638a540fbe99b0c503dd972fa37eb71a3c71a6\",\"new_owner_id\":\"609214950ce11a0c38e0d562c8575285fc29770a86cd16259831ab009b1392c6\",\"token_ids\":[\"nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\"],\"amounts\":[\"10009879754460728\"]},{\"old_owner_id\":\"31ffce2cb53195352b26c63a0e638a540fbe99b0c503dd972fa37eb71a3c71a6\",\"new_owner_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"token_ids\":[\"nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\"],\"amounts\":[\"400000000000000000\"]}]}",
+     "EVENT_JSON:{\"standard\":\"nep245\",\"version\":\"1.0.0\",\"event\":\"mt_burn\",\"data\":[{\"owner_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"token_ids\":[\"nep141:wrap.near\"],\"amounts\":[\"4672897197730408955904\"],\"memo\":\"withdraw\"},{\"owner_id\":\"66d91105381b914c1b88fec0bc479c2c97ba49b77b132c693e616889bc4caa74\",\"token_ids\":[\"nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\"],\"amounts\":[\"400000000000000000\"],\"memo\":\"withdraw\"}]}"
+    ]
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "wrap.near",
+    "logs": [
+     "Withdraw 4672897197730408955904 NEAR from intents.near"
+    ]
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "omni.bridge.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+    "logs": [
+     "EVENT_JSON:{\"standard\":\"nep141\",\"version\":\"1.0.0\",\"event\":\"ft_transfer\",\"data\":[{\"old_owner_id\":\"intents.near\",\"new_owner_id\":\"omni.bridge.near\",\"amount\":\"400000000000000000\"}]}"
+    ]
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "omni.bridge.near",
+    "logs": [
+     "{\"InitTransferEvent\":{\"transfer_message\":{\"origin_nonce\":1343434,\"token\":\"near:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near\",\"amount\":\"400000000000000000\",\"recipient\":\"bnb:0xb60b713af9272869ddf7b9711ca4ba1978805ac5\",\"fee\":{\"fee\":\"0\",\"native_fee\":\"4672897197730408955904\"},\"sender\":\"near:intents.near\",\"msg\":\"\",\"destination_nonce\":151996,\"origin_transfer_id\":null}}}"
+    ]
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  },
+  {
+   "outcome": {
+    "executor_id": "intents.near",
+    "logs": []
+   }
+  }
+ ]
+}

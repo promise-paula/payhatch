@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Newsreader, Spline_Sans_Mono } from "next/font/google";
 import Link from "next/link";
+import { Foot } from "@/components/foot";
+import { Mark } from "@/components/mark";
 import site from "@/lib/site.json";
 import "./globals.css";
 
@@ -28,13 +30,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a href="#main" className="skip">Skip to the page</a>
         <header className="page bar">
-          <Link href="/" className="brand">{site.name}</Link>
+          <Link href="/" className="brand"><Mark />{site.name}</Link>
           <nav aria-label="Main">
             <Link href="/find">Find the payer</Link>
             <Link href="/pay">Pay people</Link>
           </nav>
         </header>
         {children}
+        <Foot />
       </body>
     </html>
   );

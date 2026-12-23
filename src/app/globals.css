@@ -41,15 +41,18 @@
   body { display: flex; flex-direction: column; min-height: 100dvh; background: var(--wall); color: var(--ink); font-family: var(--text); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
   main { flex: 1; }
   h1, h2, h3 { font-family: var(--slab); text-wrap: balance; }
+  p, dd, li { text-wrap: pretty; }
   h1 { font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 600; }
   h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem); line-height: 1.1; letter-spacing: -0.028em; font-weight: 620; }
   h3 { font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); line-height: 1.2; letter-spacing: -0.018em; font-weight: 620; }
   input, textarea { font: inherit; font-size: max(1rem, 1em); }
   button, label:has(input[type="file"]) { cursor: pointer; }
-  button:disabled { cursor: progress; }
+  [aria-disabled="true"] { cursor: progress; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 3px; }
   .on-steel :focus-visible { outline-color: var(--lamp); }
   h1:focus-visible { outline: none; }
+  html { scrollbar-color: var(--steel-lit) var(--dark); accent-color: var(--ink); caret-color: var(--ink); }
+  ::selection { background: var(--ink); color: var(--chalk); } .on-steel ::selection { background: var(--lamp); color: var(--ink); }
 }
 
 @layer components {
@@ -66,7 +69,8 @@
 @media (min-width: 40rem) { .bar nav { column-gap: 1.75rem; } }
 .bar nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
 .bar nav a:hover { text-decoration-thickness: 3px; }
-.brand { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--slab); font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem); font-weight: 650; letter-spacing: -0.03em; }
+.brand { display: inline-flex; align-items: center; gap: 0.4em; min-height: 2.75rem; font-family: var(--slab); font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem); font-weight: 650; letter-spacing: -0.03em; }
+.mark { flex: none; width: 1.3em; height: 1.3em; }
 @media (max-width: 24rem) { .bar a[href="/pay"] { display: none; } }
 
 /* Keys: the only raised things on the page. */
@@ -84,7 +88,7 @@
 .textlink { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; text-decoration-color: var(--rule); transition: text-decoration-color 160ms; }
 .textlink:hover { text-decoration-color: currentColor; }
 
-.keycap:disabled { transform: translateY(4px); box-shadow: 0 1px 0 var(--side); }
+.keycap[aria-disabled="true"] { transform: translateY(4px); box-shadow: 0 1px 0 var(--side); }
 /* The small paper key: a lesser action, still pressable. */
 .keycap-paper { --side: var(--paper-edge); min-height: 2.75rem; padding: 0.5rem 1.125rem; font-size: 1rem; font-weight: 650; color: var(--ink); background: var(--cut); border: 1px solid var(--paper-edge); box-shadow: 0 3px 0 var(--side); }
 .keycap-paper:active { transform: translateY(3px); box-shadow: 0 0 0 var(--side); }
@@ -124,6 +128,25 @@
 /* The counter's edge. */
 .ledge { background: linear-gradient(var(--steel-lit), var(--steel) 0.5rem, var(--steel-low)); border-top: 2px solid oklch(0.74 0.05 162); color: var(--chalk); box-shadow: 0 1rem 1.25rem -0.75rem oklch(0.08 0.02 168 / 0.8); position: relative; }
 .ledge .page { padding-block: 1rem 1.125rem; }
+
+/* A page that stands on the counter: wall behind, floor in front. */
+main:has(> .stage) { background: var(--dark); }
+.wall { background: linear-gradient(var(--wall) 55%, var(--wall-low)); }
+.floor .page { padding-block: 1.75rem 2.75rem; } .floor.on-steel { color: var(--chalk); }
+
+/* The end of every page. */
+.foot { background: var(--dark); color: var(--chalk-2); border-top: 1px solid var(--steel); }
+.foot .page { display: grid; gap: 2.25rem 2rem; padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) 1.5rem; }
+.foot .brand { color: var(--chalk); font-size: 1.75rem; } .foot .mark { width: 2.25rem; height: 2.25rem; }
+.foot .who p { margin-top: 0.5rem; max-width: 20rem; font-size: 1.0625rem; text-wrap: balance; }
+.foot h2 { font-family: var(--text); font-size: 1rem; line-height: 1.5; letter-spacing: 0; font-weight: 700; color: var(--chalk); }
+.foot section > p { margin-top: 0.625rem; max-width: 22rem; text-wrap: pretty; }
+.foot a:not(.brand) { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; font-weight: 600; color: var(--chalk); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
+.foot a:not(.brand):hover { text-decoration-thickness: 3px; }
+.foot .last { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-top: 1.25rem; border-top: 1px solid var(--steel); font-size: 0.9375rem; }
+@media (min-width: 40rem) { .foot .page { grid-template-columns: 1fr 1fr; } .foot .who, .foot .last { grid-column: 1 / -1; } .foot nav { grid-row: 2 / 4; } }
+@media (min-width: 64rem) { .foot .page { grid-template-columns: repeat(12, minmax(0, 1fr)); } .foot .who { grid-column: 1 / 5; } .foot nav { grid-area: 1 / 5 / 2 / 7; } .foot section { grid-column: 7 / 10; grid-row: 1; } .foot section + section { grid-column: 10 / 13; } }
+.shutter { position: relative; height: 3.25rem; overflow: hidden; } .shutter .slats { transform: none; animation: none; box-shadow: none; }
 
 }
 

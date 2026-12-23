@@ -12,8 +12,22 @@ Write who gets what, then approve one shielded ZEC payment in Noir Wallet. A swa
 
 ## Pages
 
-- [Pay people](/pay): write a list and see its full cost in ZEC. No wallet is needed until you pay.
-- [Find the payer](/find): follow a real group payment back through BNB Chain, NEAR and Zcash, read live.
+- [Pay people](https://payhatch.vercel.app/pay): write a list and see its full cost in ZEC. No wallet is needed until you pay.
+- [Find the payer](https://payhatch.vercel.app/find): follow a real group payment back through BNB Chain, NEAR and Zcash, read live.
+
+## Check it
+
+- [Code and README](https://github.com/promise-paula/payhatch): how it works, where each integration is, and its limits.
+- [Evidence](https://github.com/promise-paula/payhatch/tree/main/evidence): `pnpm verify` reads the payment from BNB Chain, NEAR and Zcash without this website. Copies of the records are saved there.
+- Read one record as JSON: [BNB Chain](https://payhatch.vercel.app/api/trace?payment=1&record=bnb), [NEAR](https://payhatch.vercel.app/api/trace?payment=1&record=near), [Zcash](https://payhatch.vercel.app/api/trace?payment=1&record=zcash).
+
+## Built with
+
+- Zcash Wallet Adapter with Noir Wallet: one shielded ZEC send, approved by the payer.
+- NEAR Intents 1Click: swaps the ZEC to USDT, then delivers an exact amount to each person.
+- BNB Chain mainnet: where everyone is paid. Payhatch has no smart contract of its own.
+
+Made for the BNB Privacy Hackathon, Shielded Labs × NoirWallet track.
 
 ## What others can still see
 

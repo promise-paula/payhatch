@@ -35,6 +35,14 @@ On 23 December 2026, one approval in Noir Wallet sent [0.001547 shielded ZEC](ht
 | exactly 0.35 USDT | `0x6231dC357c8A7540FBfBDd918534527AEc47Eee1` | [BNB Chain](https://bscscan.com/tx/0xce38bd5066e7e2e25ae1f19abe0dabd4dbc007f2336d8e56891c3cb840dffc6c) · [NEAR](https://nearblocks.io/txns/2v8JnxdcxDsQ6pjzo7uuAJCPyELXefj2PYDUhiXbEhoq) |
 | exactly 0.40 USDT | `0xb60B713AF9272869Ddf7b9711Ca4bA1978805Ac5` | [BNB Chain](https://bscscan.com/tx/0xfd60ff2d8343e1792e3a174788d8beda2bde7620668b4a44e5996bb16f6a7229) · [NEAR](https://nearblocks.io/txns/DSF86VofmG7VShNQruj6ta2EXkmJcJemhKMkyqucBhWf) |
 
+![Payhatch after the payment: three envelopes of 0.30, 0.35 and 0.40 USDT, each stamped Paid. You sent 0.001547 ZEC, 3 people got 1.05 USDT, 1 approval in Noir, 2 min 44 s from approval to last payment](evidence/screens/three-people-paid.png)
+
+*The end of [the replay](https://payhatch.vercel.app/replay): one approval, three people paid. The amounts and payment times are in the public records above. The 2 min 44 s was timed on our screen.*
+
+![Following the 0.30 USDT payment back in four steps. BNB Chain: a swap contract. NEAR: a throwaway account. The swap service: 0.001547 ZEC. Zcash: hidden, with no public source of money. The trail stops here](evidence/screens/payer-hidden.png)
+
+*The same payment followed backwards on [Find the payer](https://payhatch.vercel.app/find), read live from the public records.*
+
 ## For the Shielded Labs × NoirWallet track
 
 **The problem.** Anyone you pay on BNB Chain can open your wallet in an explorer. Pay a freelancer, and they also see how much you hold and who else you pay.

@@ -2,6 +2,7 @@
   "name": "payhatch",
   "version": "0.1.0",
   "description": "Pay a whole group in USDT. Nobody you pay can see your wallet.",
+  "license": "MIT",
   "homepage": "https://payhatch.vercel.app",
   "repository": "github:promise-paula/payhatch",
   "private": true,

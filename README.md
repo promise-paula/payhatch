@@ -138,3 +138,7 @@ const txid = await noir.signAndSendTransaction({ to, amount, fundingSource: "shi
 - Up to 25 people per list, at least 0.01 USDT each.
 - Paying works only where Noir Wallet does: Chrome on a computer.
 - The recovery file contains the throwaway key. Anyone who has it can take money still in that list.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and build on it.

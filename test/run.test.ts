@@ -99,8 +99,16 @@ test("a lost approval is never opened twice", async () => {
   const back = s.saved(); assert.equal(back.fund!.state, "approving");
   await assert.rejects(R.approve(back, async () => "again", () => false, s.d), /price first/);
   await assert.rejects(R.quoteFunding(back, s.d), /already funded/);
-  s.l.arrive(); await assert.rejects(R.forgetApproval(back, s.d), /has seen/);
+  await assert.rejects(R.forgetApproval(back, s.d, async () => 0n), /could still arrive/);
+  s.tick(R.CLEAR_AFTER); s.l.arrive(); await assert.rejects(R.forgetApproval(back, s.d, async () => 0n), /has seen/);
   await R.followFunding(back, s.d, () => true); assert.equal(back.fund!.state, "arrived", "picks up the payment it never heard about");
+});
+test("a list whose ZEC never came can be cleared, but only late and only empty", async () => {
+  const s = await setup(1);
+  await assert.rejects(R.approve(s.run, async () => { throw new Error("page closed"); }, () => false, s.d));
+  s.tick(R.CLEAR_AFTER - 1); await assert.rejects(R.forgetApproval(s.run, s.d, async () => 0n), /could still arrive/);
+  s.tick(2); await assert.rejects(R.forgetApproval(s.run, s.d, async () => 1n), /money in the throwaway/);
+  await R.forgetApproval(s.run, s.d, async () => 0n); assert.equal(s.run.fund, undefined);
 });
 test("a refund can go back to the shielded wallet", async () => {
   const s = await setup(2); await R.approve(s.run, async () => "tx", () => false, s.d); s.l.arrive(false); await R.followFunding(s.run, s.d, () => true);

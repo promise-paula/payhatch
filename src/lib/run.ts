@@ -110,11 +110,17 @@ export async function followFunding(run: Run, d: Deps, alive: () => boolean, eve
     if (f.state === "sent" || f.state === "approving") await d.wait(every);
   }
 }
-/** Only when the wallet shows no payment and the swap service hasn't seen one either. */
-export async function forgetApproval(run: Run, d: Deps): Promise<void> {
-  if (run.fund?.state !== "approving") throw new Error("There is nothing to undo.");
-  const s = await d.service.status(run.fund.deposit);
-  if (s.status !== "PENDING_DEPOSIT") throw new Error("The swap service has seen your ZEC. Don't send again.");
+/** The swap service takes the ZEC for 2 hours. Until then, and a margin, it could still arrive. */
+export const CLEAR_AFTER = 135 * 60_000;
+export const clearableAt = (f: Funding) => Date.parse(f.quotedAt) + CLEAR_AFTER;
+/** Drops a run whose ZEC never came. Only once the quote is dead, and nothing was seen or held. */
+export async function forgetApproval(run: Run, d: Deps, held: () => Promise<bigint>): Promise<void> {
+  const f = run.fund;
+  if (f?.state !== "approving" && f?.state !== "refunded") throw new Error("There is nothing to clear.");
+  if (d.now() < clearableAt(f)) throw new Error("Your ZEC could still arrive. Wait before clearing this list.");
+  const s = await d.service.status(f.deposit);
+  if (f.state === "approving" && s.status !== "PENDING_DEPOSIT") throw new Error("The swap service has seen your ZEC. Don't send again.");
+  if ((await held()) > 0n) throw new Error("There is money in the throwaway account. Bring it back first.");
   delete run.fund; d.save(run);
 }
 

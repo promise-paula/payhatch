@@ -1,9 +1,8 @@
 name: ci
 
+# Started by hand. The same steps run on the maintainer's computer before every push.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   gate:

@@ -20,7 +20,7 @@ export function Foot() {
         </div>
         <nav aria-label="Footer">
           <h2>Go to</h2>
-          <ul><li><Link href="/pay">Pay people</Link></li><li><Link href="/find">Find the payer</Link></li></ul>
+          <ul><li><Link href="/pay">Pay people</Link></li><li><Link href="/find">Find the payer</Link></li><li><a href={site.code} target="_blank" rel="noreferrer">Read the code<span className="sr-only"> on GitHub, opens a new tab</span></a></li></ul>
         </nav>
         <section aria-labelledby="parts">
           <h2 id="parts">What it runs on</h2>

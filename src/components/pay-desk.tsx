@@ -11,7 +11,8 @@ import { fundAsk, service, USDT, ZEC } from "@/lib/swap";
 import * as wallet from "@/lib/wallet";
 import { fieldId, Ledger, newLine, pad, people, Written, type Line, type Seen } from "./ledger";
 import { bscTx, Packet } from "./packet";
-import { Balance, clockTime, Cost, Progress, Ticket, Till, type Price } from "./till";
+import { Press } from "./press";
+import { Balance, clockTime, Cost, Outside, Plate, Progress, Ticket, Till, Total, type Price } from "./till";
 
 interface Left { usdt: bigint; zec: bigint }
 const NOBODY = "0".repeat(63) + "1"; // practice quotes need an account; this one never receives anything
@@ -160,8 +161,8 @@ export function PayDesk() {
   });
   const fresh = () => { forgetRun(); live.current = null; setRun(null); write(pad([])); setSeen({}); setLeft(null); setNote(null); setPrice(null); setStep("list"); };
   const keepFile = () => download(`payhatch-recovery-${run?.id}.json`, "application/json", JSON.stringify(live.current ?? run));
-  const receipts = () => download(`payhatch-receipts-${run?.id}.csv`, "text/csv", toCsv([["Name", "Address", "USDT", "Paid at (UTC)", "Record"],
-    ...run!.people.map((p) => [p.name, p.address, showUsdt(BigInt(p.units), 18).replace(/,/g, ""), p.state === "paid" ? p.paidAt ?? "" : "Not paid", p.tx ? bscTx(p.tx) : ""])]));
+  const receipts = () => download(`payhatch-receipts-${run?.id}.csv`, "text/csv", toCsv([["Name", "Address", "USDT", "Paid at (UTC)", "Record", "Swap ID"],
+    ...run!.people.map((p) => [p.name, p.address, showUsdt(BigInt(p.units), 18).replace(/,/g, ""), p.state === "paid" ? p.paidAt ?? "" : "Not paid", p.tx ? bscTx(p.tx) : "", p.deposit ?? ""])]));
   const openFile = async (f?: File) => {
     if (!f) return;
     const r = readRun(await f.text());
@@ -184,6 +185,12 @@ export function PayDesk() {
     if (was.current === stage) return;
     was.current = stage; title.current?.focus({ preventScroll: true }); window.scrollTo(0, 0);
   }, [stage]);
+  // When the button someone just used goes away, they land on the heading, not at the top of the page.
+  const held = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!held.current || held.current.isConnected) return;
+    held.current = null; if (document.activeElement === document.body) title.current?.focus({ preventScroll: true });
+  });
 
   const paid = run?.people.filter((p) => p.state === "paid").length ?? 0;
   const failed = run?.people.filter((p) => p.state === "failed") ?? [];
@@ -199,11 +206,13 @@ export function PayDesk() {
 
   const short = !!now && !!purse && purse.readyZats < now.zats;
   const status = <div className="status" aria-live="polite">{doing ? <p>{doing}</p> : note ? <p className={note.bad ? "alarm" : ""}>{note.text}</p> : null}</div>;
+  const shut = run?.fund?.state === "approving" || run?.fund?.state === "sent";
   const at = stage === "list" ? 0 : stage === "review" ? 1 : 2;
 
   return (
-    <div className="page desk" data-stage={stage}>
+    <div className="stage desk" data-stage={stage} onFocus={(e) => { held.current = e.target; }}>
       <p className="sr-only" aria-live="polite">{run ? `${tell.title}. ${paid} of ${run.people.length} paid.` : said}</p>
+      <div className="wall"><div className="page stand">
       <header>
         <ol className="way" aria-label="Steps">{["List", "Check", "Pay"].map((s, i) => <li key={s} aria-current={i === at ? "step" : undefined} data-done={i < at || undefined}>{s}</li>)}</ol>
         <h1 ref={title} tabIndex={-1}>{tell.title}</h1>
@@ -214,15 +223,13 @@ export function PayDesk() {
         <>
           <div className="work">
             <Ledger lines={lines} checked={checked} seen={seen} onLines={write} onSeen={setSeen} onReview={review} say={setSaid} />
-            <label className="textlink open-ticket">Open a recovery ticket<input type="file" accept="application/json,.json" onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
           </div>
           <Till title="What it costs">
             <Cost list={list} unfinished={written - list.length} price={now} waiting={!!key && !now && !badPrice} error={badPrice} />
             {purse ? <Balance purse={purse} need={now?.zats ?? null} busy={!!doing} onRead={refresh} /> : null}
             {status}
-            {badPrice && !tooSmall ? <Amber onClick={() => setAsks((n) => n + 1)} disabled={!!doing}>Get the price again</Amber>
-              : <button type="submit" form="ledger" className="keycap keycap-lamp">{ready ? `Check ${list.length === 1 ? "1 payment" : `${list.length} payments`}` : "Check the list"}</button>}
-            {!purse ? <p className="hush foot">Paying needs Noir Wallet, in Chrome on a computer.</p> : null}
+            {badPrice && !tooSmall ? <Amber onClick={() => setAsks((n) => n + 1)} busy={!!doing}>Get the price again</Amber>
+              : <Amber type="submit" form="ledger">{ready ? `Check ${list.length === 1 ? "1 payment" : `${list.length} payments`}` : "Check the list"}</Amber>}
           </Till>
         </>
       ) : stage === "review" ? (
@@ -244,60 +251,66 @@ export function PayDesk() {
             {purse ? <Balance purse={purse} need={now?.zats ?? null} busy={!!doing} onRead={short && hiding ? undefined : refresh} /> : null}
             {!purse && noir === "missing" ? <p>Paying needs Noir Wallet, a private ZEC wallet for Chrome on a computer. Install it, then reload this page. Your list stays.</p> : null}
             {status}
-            {badPrice ? <Amber onClick={() => setAsks((n) => n + 1)} disabled={!!doing}>Get the price again</Amber>
-              : !purse ? (noir === "missing" ? <a className="keycap keycap-lamp" href="https://zknoir.com" target="_blank" rel="noreferrer">Get Noir Wallet<span className="sr-only">, opens a new tab</span></a> : <Amber onClick={connect} disabled={!!doing}>Connect Noir Wallet</Amber>)
-              : short && hiding ? <Amber onClick={refresh} disabled={!!doing}>Read the balance again</Amber>
-              : short ? (purse.publicZats >= SHIELD_MIN ? <Amber onClick={shield} disabled={!!doing}>{`Make ${showZec(purse.publicZats)} ZEC private`}</Amber> : null)
-              : <Amber onClick={pay} disabled={!!doing || !now}>Approve in Noir</Amber>}
+            {badPrice ? <Amber onClick={() => setAsks((n) => n + 1)} busy={!!doing}>Get the price again</Amber>
+              : !purse ? (noir === "missing" ? <a className="keycap keycap-lamp" href="https://zknoir.com" target="_blank" rel="noreferrer">Get Noir Wallet<span className="sr-only">, opens a new tab</span></a> : <Amber onClick={connect} busy={!!doing}>Connect Noir Wallet</Amber>)
+              : short && hiding ? <Amber onClick={refresh} busy={!!doing}>Read the balance again</Amber>
+              : short ? (purse.publicZats >= SHIELD_MIN ? <Amber onClick={shield} busy={!!doing}>{`Make ${showZec(purse.publicZats)} ZEC private`}</Amber> : null)
+              : <Amber onClick={pay} busy={!!doing || !now}>Approve in Noir</Amber>}
             {short && purse!.publicZats < SHIELD_MIN ? <p>Add ZEC to Noir and make it private, then read the balance again.</p> : null}
-            <p className="hush foot">Noir shows the exact ZEC before you approve. Payhatch has not been audited, so start small.</p>
+            <p className="hush">Noir shows the exact ZEC before you approve.</p>
           </Till>
         </>
       ) : run ? (
         <>
-          <Till title={run.closedAt ? "Closed" : "Where the money is"}>
-            <Progress run={run} paid={paid} />
+          <Till title={run.closedAt ? (paid === run.people.length ? "All done" : "Closed") : "Where the money is"}>
+            {run.closedAt && paid === run.people.length ? <Total run={run} /> : <Progress run={run} paid={paid} />}
             {elsewhere && !doing ? <p>This list is being paid in another tab. Keep that one open.</p> : null}
             {status}
             {run.closedAt ? <>
                 <p>{left && left.usdt > 0n && left.usdt < RETURN_MIN.usdt ? `${show(left.usdt, USDT_DECIMALS, 4)} USDT was too little to send back. ` : ""}The throwaway key is deleted.</p>
-                <Amber onClick={fresh} disabled={!!doing}>Pay another list</Amber>
+                <Amber onClick={fresh} busy={!!doing}>Pay another list</Amber>
               </>
               : run.fund?.state === "approving" ? (doing ? null : <Uncertain fund={run.fund} onClear={clear} />)
               : failed.length && !going ? <>
-                  <Amber onClick={again} disabled={!!doing}>{failed.length === 1 ? `Try ${failed[0]!.name || "that payment"} again` : `Try these ${failed.length} again`}</Amber>
-                  {back ? <button type="button" className="textlink" onClick={purse ? bringBack : connect} disabled={!!doing}>{purse ? `Send ${back} back to me instead` : "Connect Noir to get it back instead"}</button> : null}
+                  <Amber onClick={again} busy={!!doing}>{failed.length === 1 ? `Try ${failed[0]!.name || "that payment"} again` : `Try these ${failed.length} again`}</Amber>
+                  {back ? <Press className="textlink" onClick={purse ? bringBack : connect} busy={!!doing}>{purse ? `Send ${back} back to me instead` : "Connect Noir to get it back instead"}</Press> : null}
                 </>
               : back ? <>
                   <p>{back} is still in the throwaway account. It can go to your private Zcash address, less 0.00032 ZEC for the network. The swap service&rsquo;s record of that return shows your private address.</p>
-                  <Amber onClick={purse ? bringBack : connect} disabled={!!doing}>{purse ? "Send it back to me" : "Connect Noir to get it back"}</Amber>
+                  <Amber onClick={purse ? bringBack : connect} busy={!!doing}>{purse ? "Send it back to me" : "Connect Noir to get it back"}</Amber>
                 </>
               : run.fund?.state === "refunded" && left ? <>
                   <p>Nothing has reached the throwaway account yet.</p>
-                  <Amber onClick={() => setSpin((n) => n + 1)} disabled={!!doing}>Look again</Amber>
+                  <Amber onClick={() => setSpin((n) => n + 1)} busy={!!doing}>Look again</Amber>
                   <Clear fund={run.fund} asking={!!doing} onClear={clear} />
                 </>
               : null}
             {paid && !going ? <button type="button" className="textlink" onClick={receipts}>Save the receipts (.csv)</button> : null}
           </Till>
           <div className="work">
-            <section className="counter on-steel" aria-label={`Payments, ${paid} of ${run.people.length} paid`}>
+            <section className="counter on-steel" data-shut={shut || undefined} aria-label={`Payments, ${paid} of ${run.people.length} paid`}>
               <div className="frame"><div className="mouth"><div className="slats" aria-hidden="true" />
+                {shut ? <Plate run={run} /> : null}
                 <ol className="packets" data-many={run.people.length > 9 || undefined}>{run.people.map((p, i) => <Packet key={p.id} p={p} n={i + 1} over={!!run.closedAt || run.fund?.state === "refunded"} />)}</ol>
               </div></div>
-              <div className="ledge"><p>{run.people.length > 1 ? "The names stay with you. " : "The name stays with you. "}Everything on an envelope is public.</p></div>
             </section>
-            {!run.closedAt && run.fund?.state !== "quoted" ? <Ticket id={run.id} onSave={keepFile} /> : null}
           </div>
         </>
       ) : null}
+      </div></div>
+
+      <div className="ledge on-steel"><div className="page"><p>{!run ? (step === "list" ? "Paying needs Noir Wallet, in Chrome on a computer." : "Payhatch has not been audited, so start small.") : `${run.people.length > 1 ? "The names stay" : "The name stays"} with you. Everything on an envelope is public.`}</p></div></div>
+      {stage === "list" ? <div className="floor on-steel"><div className="page"><label className="textlink open-ticket">Open a recovery ticket<input type="file" accept="application/json,.json" onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ""; }} /></label></div></div>
+        : run && !run.closedAt && run.fund?.state !== "quoted" ? <div className="floor"><div className="page"><Ticket id={run.id} onSave={keepFile} /></div></div>
+        : run && paid ? <div className="floor on-steel"><div className="page"><Outside many={run.people.length > 1} /></div></div>
+        : null}
     </div>
   );
 }
 
 /** The next step. One at a time, always amber. */
-function Amber(p: { onClick(): void; disabled: boolean; children: React.ReactNode }) {
-  return <button type="button" className="keycap keycap-lamp" {...p} />;
+function Amber(p: React.ComponentProps<typeof Press>) {
+  return <Press className="keycap keycap-lamp" {...p} />;
 }
 /** Noir hasn't answered. Money may be on its way, so this never offers to pay again. */
 function Uncertain({ fund, onClear }: { fund: R.Funding; onClear(): void }) {
@@ -306,7 +319,7 @@ function Uncertain({ fund, onClear }: { fund: R.Funding; onClear(): void }) {
 function Clear({ fund, asking, onClear }: { fund: R.Funding; asking: boolean; onClear(): void }) {
   const at = R.clearableAt(fund), [open, setOpen] = useState(() => Date.now() >= at);
   useEffect(() => { if (open) return; const t = setTimeout(() => setOpen(true), Math.max(0, at - Date.now())); return () => clearTimeout(t); }, [open, at]);
-  return open ? <button type="button" className="textlink" onClick={onClear} disabled={asking}>No payment in Noir? Clear this list</button>
+  return open ? <Press className="textlink" onClick={onClear} busy={asking}>No payment in Noir? Clear this list</Press>
     : <p className="hush">If nothing is there, you can clear this list at {clockTime(at)}. Until then your ZEC could still arrive.</p>;
 }
 

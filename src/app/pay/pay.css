@@ -1,10 +1,12 @@
 /* The payer's side: a paper list to write on, and a steel till that holds the cost and the next step. */
-.desk { display: grid; gap: 1.75rem 2rem; padding-block: 0.5rem 4rem; }
-.desk > header .lede { margin-top: 0.625rem; max-width: 40rem; }
-.work { display: grid; gap: 1.75rem; min-width: 0; align-content: start; }
+/* Everything stands on one counter, with the floor in front of it, as on the landing page. */
+.stand { display: grid; gap: 1.75rem 2rem; padding-top: 0.5rem; }
+.stand > header .lede { margin-top: 0.625rem; max-width: 40rem; }
+.work { display: grid; gap: 1.75rem; min-width: 0; }
 @media (min-width: 64rem) {
-  .desk { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; padding-top: 1rem; }
-  .desk > header { grid-column: 1 / -1; } .work { grid-column: 1 / 9; } .till { grid-column: 9 / 13; position: sticky; top: 1.5rem; } .work, .till { grid-row: 2; }
+  .stand { grid-template: auto 1fr / repeat(12, minmax(0, 1fr)); }
+  .stand > header { grid-area: 1 / 1 / 2 / 9; } .work { grid-area: 2 / 1 / 3 / 9; align-self: end; } .till { grid-area: 1 / 9 / 3 / 13; align-self: end; position: sticky; bottom: 0; }
+  [data-stage="review"] .work { align-self: start; padding-bottom: 2rem; }
 }
 
 .way { display: flex; gap: 0.5rem; margin-bottom: 1.125rem; font-weight: 600; font-size: 0.9375rem; color: var(--ink-2); }
@@ -63,7 +65,8 @@
 
 /* The till. */
 .till { min-width: 0; }
-.till .frame { padding-bottom: 0.75rem; border-radius: 0.375rem; }
+.total > div { padding-block: 0.625rem; border-top: 1px solid var(--mouth-rule); } .total > div:first-child { border-top: 0; } .total dd { font-weight: 700; }
+.till .frame { padding-bottom: 0.75rem; }
 .till .mouth { --open: 2.75rem; } .till .slats { animation: none; }
 .inside { display: grid; gap: 1rem; padding: 1.25rem 1rem 1.5rem; }
 @media (min-width: 40rem) { .inside { padding: 1.5rem 1.375rem 1.75rem; } }
@@ -90,7 +93,7 @@
 .progress [data-state="Stopped"] > span { color: var(--stop-lit); }
 
 /* The counter. An empty place is an outline; an envelope appears when that payment starts. */
-.counter .mouth { --open: 4rem; }
+.counter .mouth { --open: 4rem; container-type: inline-size; }
 .packets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem 1.25rem; align-items: end; padding: 1.5rem 0.875rem 0; min-height: 15rem; align-content: end; }
 .packets[data-many] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 1.25rem 1rem; }
 @media (min-width: 40rem) { .packets { padding-inline: 1.5rem; } .counter .mouth { --open: 5rem; } }
@@ -103,14 +106,53 @@
 .place[data-state="failed"] .receipt, .reason { color: var(--stop); } .reason { padding-bottom: 0.5rem; }
 .place[data-state="sending"] .reason { color: var(--ink-2); }
 .packets[data-many] .envelope { padding-inline: 0.75rem; } .packets[data-many] .receipt { flex-wrap: wrap; row-gap: 0; }
-.counter .ledge { border-radius: 0 0 0.25rem 0.25rem; padding: 0.8125rem 1.25rem 0.875rem; } @media (min-width: 40rem) { .counter .ledge { padding-inline: 2.625rem; } }
+.place .stamp { padding: 0.125rem 0.625rem 0.1875rem; border-width: 3px; font-size: 1.1875rem; line-height: 1.2; }
+
+/* Paid for, the shutter comes down. It lifts when the swap service says the USDT is there. */
+.counter .slats { animation: none; }
+.counter[data-shut] .slats { transform: none; }
+.counter[data-shut] .packets { visibility: hidden; max-height: 13rem; min-height: 0; overflow: hidden; }
+@media (min-width: 64rem) { .counter[data-shut] .packets { min-height: 15rem; max-height: 16.75rem; } }
+.plate { position: absolute; z-index: 4; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; padding: 1rem; text-align: center; }
+.plate::before { content: ""; position: absolute; z-index: -1; inset: 50% auto auto 50%; width: min(34rem, calc(100% - 2rem)); height: min(12.5rem, calc(100% - 2.5rem)); transform: translate(-50%, -50%); background: var(--mouth); border-radius: 0.375rem; box-shadow: inset 0 0 0 1px oklch(0.8 0.03 160 / 0.55), 0 2px 0 oklch(0.17 0.03 168), 0 10px 16px -4px oklch(0.14 0.03 168 / 0.8); }
+.swap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.25rem 0.875rem; } .swap .into { font-size: 1.0625rem; color: var(--chalk-2); }
+.plate .sum { font-size: clamp(1.75rem, 6cqi, 2.625rem); }
+@container (max-width: 34rem) { .swap { flex-direction: column; align-items: center; gap: 0.125rem; } }
+.tick { display: flex; align-items: center; gap: 0.625rem; font-size: 1.0625rem; font-weight: 600; }
+.tick i { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--mouth-rule); }
+[data-live] .tick i { background: var(--lamp); box-shadow: 0 0 0 0.25rem oklch(0.83 0.135 78 / 0.22), 0 0 0.875rem oklch(0.83 0.135 78 / 0.8); }
+
+/* The end of the story: what the people paid can see. */
+.outside { padding-block: 0.75rem; }
+.outside h2 { font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem); }
+.outside dl { display: grid; gap: 1.25rem 2rem; margin-top: 1.25rem; }
+.outside dl > div { padding-top: 0.75rem; border-top: 2px solid var(--mouth-rule); } .outside dt { font-weight: 700; font-size: 1.0625rem; } .outside dd { margin-top: 0.25rem; color: var(--chalk-2); max-width: 26rem; }
+@media (min-width: 48rem) { .outside dl { grid-template-columns: repeat(3, 1fr); } }
 
 /* The recovery ticket: paper with a torn edge, and a stub. */
 .ticket { padding: 1.5rem 1.25rem 1.25rem; background: var(--paper); --bite: radial-gradient(circle at 50% 0, transparent 0.3125rem, #000 0.34375rem) 0 0 / 1.125rem 100% repeat-x; mask: var(--bite); }
 .ticket p { margin-top: 0.5rem; max-width: 42rem; } .ticket .stub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.125rem; padding-top: 1.125rem; border-top: 2px dashed var(--paper-edge); max-width: none; }
 @media (min-width: 40rem) { .ticket { padding: 1.75rem 1.75rem 1.5rem; } }
+@media (min-width: 64rem) { .ticket { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 2rem; } .ticket h2 { grid-column: 1; } .ticket .stub { grid-area: 1 / 2 / 3 / 3; flex-direction: column; align-items: flex-start; justify-content: center; margin: 0; padding: 0 0 0 2rem; border-top: 0; border-left: 2px dashed var(--paper-edge); } }
 
-/* The flap folds down as each payment starts. */
-@media (prefers-reduced-motion: no-preference) { .place:not([data-state="waiting"]) .flap { animation: fold 260ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; transform-origin: top; } }
+/* Motion only follows what has happened. Shutter down: paid for. Shutter up: the USDT arrived.
+   An envelope rises when its payment starts, then its flap folds. A stamp lands when it is confirmed. */
+@media (prefers-reduced-motion: no-preference) {
+  .counter .slats { transition: transform 900ms cubic-bezier(0.62, 0.02, 0.18, 1); }
+  .counter[data-shut] .slats { transition-duration: 620ms; @starting-style { transform: translateY(calc(var(--open) - 100%)); } }
+  .plate { animation: show 240ms ease-out 520ms backwards; }
+  .place[data-state="sending"] .envelope { animation: rise 480ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .place[data-state="sending"] .flap { animation: fold 260ms cubic-bezier(0.2, 0.8, 0.3, 1) 300ms backwards; transform-origin: top; }
+  .place .stamp { animation: land 260ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+  .place[data-state="paid"] .envelope { animation: thud 200ms ease-out 180ms; }
+  .outside, .sheet { animation: settle 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .owed b { animation: show 200ms ease-out backwards; }
+  [data-live] .tick i { animation: glow 2.4s ease-in-out infinite alternate; }
+}
+@keyframes rise { from { transform: translateY(100%); } }
 @keyframes fold { from { transform: scaleY(0); } }
+@keyframes thud { 40% { transform: translateY(3px); } }
+@keyframes show { from { opacity: 0; } }
+@keyframes settle { from { opacity: 0; transform: translateY(0.625rem); } }
+@keyframes glow { from { opacity: 0.55; } }
 @media (forced-colors: active) { .ledger, .sheet, .ticket { border: 1px solid; } }

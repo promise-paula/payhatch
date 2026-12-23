@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { newAccount } from "@/lib/account";
 import { readBalance } from "@/lib/balance";
@@ -252,7 +253,7 @@ export function PayDesk() {
             {!purse && noir === "missing" ? <p>Paying needs Noir Wallet, a private ZEC wallet for Chrome on a computer. Install it, then reload this page. Your list stays.</p> : null}
             {status}
             {badPrice ? <Amber onClick={() => setAsks((n) => n + 1)} busy={!!doing}>Get the price again</Amber>
-              : !purse ? (noir === "missing" ? <a className="keycap keycap-lamp" href="https://zknoir.com" target="_blank" rel="noreferrer">Get Noir Wallet<span className="sr-only">, opens a new tab</span></a> : <Amber onClick={connect} busy={!!doing}>Connect Noir Wallet</Amber>)
+              : !purse ? (noir === "missing" ? <><a className="keycap keycap-lamp" href="https://zknoir.com" target="_blank" rel="noreferrer">Get Noir Wallet<span className="sr-only">, opens a new tab</span></a><Link href="/replay" className="textlink">Watch a real payment first</Link></> : <Amber onClick={connect} busy={!!doing}>Connect Noir Wallet</Amber>)
               : short && hiding ? <Amber onClick={refresh} busy={!!doing}>Read the balance again</Amber>
               : short ? (purse.publicZats >= SHIELD_MIN ? <Amber onClick={shield} busy={!!doing}>{`Make ${showZec(purse.publicZats)} ZEC private`}</Amber> : null)
               : <Amber onClick={pay} busy={!!doing || !now}>Approve in Noir</Amber>}
@@ -299,7 +300,7 @@ export function PayDesk() {
       ) : null}
       </div></div>
 
-      <div className="ledge on-steel"><div className="page"><p>{!run ? (step === "list" ? "Paying needs Noir Wallet, in Chrome on a computer." : "Payhatch has not been audited, so start small.") : `${run.people.length > 1 ? "The names stay" : "The name stays"} with you. Everything on an envelope is public.`}</p></div></div>
+      <div className="ledge on-steel"><div className="page"><p>{!run ? (step === "list" ? <>Paying needs Noir Wallet, in Chrome on a computer. <Link href="/replay" className="textlink">Watch a real payment instead</Link></> : "Payhatch has not been audited, so start small.") : `${run.people.length > 1 ? "The names stay" : "The name stays"} with you. Everything on an envelope is public.`}</p></div></div>
       {stage === "list" ? <div className="floor on-steel"><div className="page"><label className="textlink open-ticket">Open a recovery ticket<input type="file" accept="application/json,.json" onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ""; }} /></label></div></div>
         : run && !run.closedAt && run.fund?.state !== "quoted" ? <div className="floor"><div className="page"><Ticket id={run.id} onSave={keepFile} /></div></div>
         : run && paid ? <div className="floor on-steel"><div className="page"><Outside many={run.people.length > 1} /></div></div>

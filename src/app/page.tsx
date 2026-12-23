@@ -43,7 +43,7 @@ export default function Home() {
       <div className="ledge on-steel">
         <div className="page">
           <p>{NEEDS}</p>
-          <p>Real money, sent to three test accounts of ours. One approval, {proof.approval.took}.</p>
+          <p>Real money, sent to three test accounts of ours. One approval, {proof.approval.took}. <Link href="/replay" className="textlink">Watch it</Link></p>
         </div>
       </div>
 

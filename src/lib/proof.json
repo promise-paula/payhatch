@@ -1,0 +1,33 @@
+{
+  "approval": {
+    "zats": "154700",
+    "took": "2 min 44 s",
+    "zcash": "192ca4884ecefe0381201a6280e5848d4fedf8d42a21053a5cd1de6e29c1e4e3"
+  },
+  "payouts": [
+    {
+      "id": "1",
+      "usdt": "0.30",
+      "to": "0x557c69624C22a0b8b59d393C4C4987320c74f72e",
+      "paidAt": "2026-12-23T06:52:52.000Z",
+      "bnb": "0x9f7c783fe5151215efbf281bc1a0e4fbe670a412eb62efbf1e6f72fff5d4690c",
+      "near": "FK6mmbxckneUaG5RpMygTCoDyatN1kC2mG3ZisktUAgS"
+    },
+    {
+      "id": "2",
+      "usdt": "0.35",
+      "to": "0x6231dC357c8A7540FBfBDd918534527AEc47Eee1",
+      "paidAt": "2026-12-23T06:52:47.000Z",
+      "bnb": "0xce38bd5066e7e2e25ae1f19abe0dabd4dbc007f2336d8e56891c3cb840dffc6c",
+      "near": "2v8JnxdcxDsQ6pjzo7uuAJCPyELXefj2PYDUhiXbEhoq"
+    },
+    {
+      "id": "3",
+      "usdt": "0.40",
+      "to": "0xb60B713AF9272869Ddf7b9711Ca4bA1978805Ac5",
+      "paidAt": "2026-12-23T06:52:45.000Z",
+      "bnb": "0xfd60ff2d8343e1792e3a174788d8beda2bde7620668b4a44e5996bb16f6a7229",
+      "near": "DSF86VofmG7VShNQruj6ta2EXkmJcJemhKMkyqucBhWf"
+    }
+  ]
+}

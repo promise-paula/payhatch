@@ -27,12 +27,28 @@ export async function readBnb(tx: string, to: string): Promise<BnbRecord> {
   return { ok: r.status === "0x1", sender: at(log.topics[1]), to: at(log.topics[2]), units: BigInt(log.data).toString(), block: Number(r.blockNumber) };
 }
 
-export interface NearRecord { signer: string; receiver: string; namesPayee: boolean; zcashAddresses: number }
-export async function readNear(tx: string, to: string): Promise<NearRecord> {
-  const r = await rpc<{ transaction: { signer_id: string; receiver_id: string } }>(
-    ["https://archival-rpc.mainnet.fastnear.com", "https://rpc.mainnet.near.org"], "EXPERIMENTAL_tx_status", { tx_hash: tx, sender_account_id: "intents.near", wait_until: "NONE" });
-  const all = JSON.stringify(r);
-  return { signer: r.transaction.signer_id, receiver: r.transaction.receiver_id, namesPayee: all.toLowerCase().includes(to.toLowerCase()), zcashAddresses: new Set(all.match(/\b(?:t1[1-9A-HJ-NP-Za-km-z]{33}|u1[02-9ac-hj-np-z]{100,})\b/g) ?? []).size };
+export interface NearRecord { account: string; paid: number; of: number; zcashAddresses: number }
+type Entry = { account_id?: string; receiver_id?: string; msg?: string };
+/** The account that asked for a payout: whoever moved the USDT into the deposit that was then sent to this person. */
+export function askedBy(logs: string[], to: string): string | null {
+  const events = logs.flatMap((l) => {
+    if (!l.startsWith("EVENT_JSON:")) return [];
+    try { const e = JSON.parse(l.slice(11)) as { event: string; data: Entry[] }; return Array.isArray(e.data) ? e.data.map((d) => ({ ...d, event: e.event })) : []; } catch { return []; }
+  });
+  const out = events.find((e) => e.event === "ft_withdraw" && e.msg?.toLowerCase().includes(to.toLowerCase()));
+  return events.find((e) => e.event === "transfer" && !!out?.account_id && e.receiver_id === out.account_id)?.account_id ?? null;
+}
+/** Reads the chosen payout first, then the others on the list, to see which of them the same account asked for. */
+export async function readNear(chosen: { near: string; to: string }, list: { near: string; to: string }[]): Promise<NearRecord> {
+  const read = async (p: { near: string; to: string }) => {
+    const r = await rpc<{ receipts_outcome: { outcome: { logs: string[] } }[] }>(
+      ["https://archival-rpc.mainnet.fastnear.com", "https://rpc.mainnet.near.org"], "EXPERIMENTAL_tx_status", { tx_hash: p.near, sender_account_id: "intents.near", wait_until: "NONE" });
+    return { account: askedBy(r.receipts_outcome.flatMap((o) => o.outcome.logs), p.to), text: JSON.stringify(r) };
+  };
+  const [first, ...rest] = await Promise.all([chosen, ...list.filter((p) => p.near !== chosen.near)].map(read));
+  if (!first?.account) throw new Error("No account asked for this payout");
+  const all = [first, ...rest].map((r) => r.text).join(" ");
+  return { account: first.account, paid: 1 + rest.filter((r) => r.account === first.account).length, of: list.length, zcashAddresses: new Set(all.match(/\b(?:t1[1-9A-HJ-NP-Za-km-z]{33}|u1[02-9ac-hj-np-z]{100,})\b/g) ?? []).size };
 }
 
 export interface ZcashRecord { height: number; publicInputs: number; publicOutputs: { zats: string }[] }

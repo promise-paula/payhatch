@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Finder } from "@/components/finder";
 import "./find.css";
 
-export const metadata: Metadata = { title: "Find the payer", description: "Follow a real group payment back through three public records and see where the trail stops." };
+export const metadata: Metadata = { title: "Find the payer", description: "Follow a real group payment back through four public records and see where the trail stops." };
 
 export default function Find() {
   return (

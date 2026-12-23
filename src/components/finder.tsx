@@ -3,15 +3,17 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { showUsdt, showZec, usdt } from "@/lib/money";
 import proof from "@/lib/proof.json";
-import type { BnbRecord, NearRecord, ZcashRecord } from "@/lib/trace";
+import { API } from "@/lib/swap";
+import type { BnbRecord, NearRecord, SwapRecord, ZcashRecord } from "@/lib/trace";
 import { shortAddress, when } from "./packet";
 import { Press } from "./press";
 
-type Key = "bnb" | "near" | "zcash";
+type Key = "bnb" | "near" | "swap" | "zcash";
 type Row = { state: "reading" | "read" | "failed"; readAt?: string; record?: unknown };
 const STEPS: { key: Key; place: string; asks: string }[] = [
   { key: "bnb", place: "BNB Chain", asks: "Who sent the USDT?" },
   { key: "near", place: "NEAR, where the swap happened", asks: "Who asked for it?" },
+  { key: "swap", place: "NEAR Intents, the swap service", asks: "What paid for it?" },
   { key: "zcash", place: "Zcash, where the money started", asks: "Whose ZEC was it?" },
 ];
 
@@ -33,7 +35,7 @@ export function Finder({ children }: { children: React.ReactNode }) {
     if (from === 0) setRows({});
     for (const s of STEPS.slice(from)) if (mine !== turn.current || !(await read(s.key, p.id, mine))) return;
   };
-  const link: Record<Key, string> = { bnb: `https://bscscan.com/tx/${p.bnb}`, near: `https://nearblocks.io/txns/${p.near}`, zcash: `https://blockchair.com/zcash/transaction/${proof.approval.zcash}` };
+  const link: Record<Key, string> = { bnb: `https://bscscan.com/tx/${p.bnb}`, near: `https://nearblocks.io/txns/${p.near}`, swap: `${API}/status?depositAddress=${proof.approval.deposit}`, zcash: `https://blockchair.com/zcash/transaction/${proof.approval.zcash}` };
 
   const done = rows.zcash?.state === "read";
 
@@ -67,7 +69,7 @@ export function Finder({ children }: { children: React.ReactNode }) {
               <h2>{s.asks}</h2>
               {end ? <div className="frame on-steel"><div className="mouth"><div className="slats" aria-hidden="true" /><div className="found">{body}</div></div></div> : <div className="found">{body}</div>}
               <p className="source">
-                <a className="textlink" href={link[s.key]} target="_blank" rel="noreferrer">Open the record yourself<span className="sr-only"> on {s.place.split(",")[0]}, opens a new tab</span></a>
+                <a className="textlink" href={link[s.key]} target="_blank" rel="noreferrer">Open the record<span className="sr-only"> on {s.place.split(",")[0]}, opens a new tab</span></a>
                 {row?.readAt ? <span>Read {new Date(row.readAt).toLocaleTimeString("en-GB", { timeZone: "UTC" })} UTC</span> : null}
               </p>
             </li>
@@ -83,12 +85,16 @@ export function Finder({ children }: { children: React.ReactNode }) {
 function Answer({ step, record, usd }: { step: Key; record: unknown; usd: string }) {
   if (step === "bnb") {
     const r = record as BnbRecord, exact = r.units === usdt(usd)!.toString();
-    return <><p className="answer">A swap contract</p><p>{shortAddress(r.sender)} sent {showUsdt(BigInt(r.units))} USDT{exact ? ", the exact amount" : ""}. It pays out for everyone who uses the swap, so it says nothing about the payer.</p></>;
+    return <><p className="answer">A swap contract</p><p><span className="id" title={r.sender}>{shortAddress(r.sender)}</span> sent {showUsdt(BigInt(r.units))} USDT{exact ? ", the exact amount" : ""}. It pays out for everyone who uses the swap, so it says nothing about the payer.</p></>;
   }
   if (step === "near") {
     const r = record as NearRecord;
-    return <><p className="answer">A throwaway account</p><p><span title={r.account}>{r.account.slice(0, 6)}…{r.account.slice(-4)}</span> asked for {r.paid === r.of ? `all ${r.of}` : `${r.paid} of the ${r.of}`} payments, so they can be linked to each other. {r.zcashAddresses === 0 ? "The records contain no Zcash address." : `The records contain ${r.zcashAddresses} Zcash addresses.`}</p></>;
+    return <><p className="answer">A throwaway account</p><p><span className="id" title={r.account}>{r.account.slice(0, 6)}…{r.account.slice(-4)}</span> asked for {r.paid === r.of ? `all ${r.of}` : `${r.paid} of the ${r.of}`} payments, so they can be linked to each other. {r.zcashAddresses === 0 ? "The records contain no Zcash address." : `The records contain ${r.zcashAddresses} Zcash addresses.`}</p></>;
   }
-  const r = record as ZcashRecord, out = r.publicOutputs[0];
-  return <><p className="answer">{r.publicInputs === 0 ? "Hidden" : `${r.publicInputs} public sources`}</p><p>Public sources of money in this transaction: <b>{r.publicInputs}</b>.{out ? ` It shows ${showZec(BigInt(out.zats))} ZEC going to the swap for the whole list, and nothing about where it came from.` : ""}</p></>;
+  if (step === "swap") {
+    const r = record as SwapRecord;
+    return <><p className="answer">{showZec(BigInt(r.zats))} ZEC</p><p>Sent to the swap&rsquo;s address <span className="id" title={r.deposit}>{shortAddress(r.deposit)}</span>. It became {showUsdt(BigInt(r.units), 2)} USDT for the same throwaway account, <span className="id" title={r.account}>{shortAddress(r.account)}</span>. {r.otherZcashAddresses === 0 ? "The record names no other Zcash address." : `The record names ${r.otherZcashAddresses} other Zcash addresses.`}</p></>;
+  }
+  const r = record as ZcashRecord, out = r.publicOutputs[0], same = out?.to === proof.approval.deposit;
+  return <><p className="answer">{r.publicInputs === 0 ? "Hidden" : `${r.publicInputs} public sources`}</p><p>Public sources of money in this transaction: <b>{r.publicInputs}</b>.{out ? ` It shows ${showZec(BigInt(out.zats))} ZEC going to ${same ? "that same swap address" : "a public address"}, and nothing about where it came from.` : ""}</p></>;
 }

@@ -1,5 +1,7 @@
-// Follows a real payout backwards through three public records, looking for the payer.
+// Follows a real payout backwards through the public records, looking for the payer.
+import { createHash } from "node:crypto";
 import http2 from "node:http2";
+import { API, USDT, ZEC } from "./swap.ts";
 
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const USDT_BSC = "0x55d398326f99059ff775485246999027b3197955";
@@ -29,6 +31,9 @@ export function paidIn(r: BnbReceipt, to: string): BnbRecord {
 export const fetchBnb = (tx: string) => rpc<BnbReceipt>(["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"], "eth_getTransactionReceipt", [tx]);
 export const readBnb = async (tx: string, to: string) => paidIn(await fetchBnb(tx), to);
 
+/** Every Zcash address written anywhere in a record. */
+const zcashAddresses = (text: string) => [...new Set(text.match(/\b(?:t[13][1-9A-HJ-NP-Za-km-z]{33}|u1[02-9ac-hj-np-z]{100,}|zs1[02-9ac-hj-np-z]{75})\b/g) ?? [])];
+
 export interface NearRecord { account: string; paid: number; of: number; zcashAddresses: number }
 type Entry = { account_id?: string; receiver_id?: string; msg?: string };
 /** The account that asked for a payout: whoever moved the USDT into the deposit that was then sent to this person. */
@@ -52,10 +57,34 @@ export async function readNear(chosen: Payout, list: Payout[], fetchOne = fetchN
   const [first, ...rest] = await Promise.all([chosen, ...list.filter((p) => p.near !== chosen.near)].map(read));
   if (!first?.account) throw new Error("No account asked for this payout");
   const all = [first, ...rest].map((r) => r.text).join(" ");
-  return { account: first.account, paid: 1 + rest.filter((r) => r.account === first.account).length, of: list.length, zcashAddresses: new Set(all.match(/\b(?:t1[1-9A-HJ-NP-Za-km-z]{33}|u1[02-9ac-hj-np-z]{100,})\b/g) ?? []).size };
+  return { account: first.account, paid: 1 + rest.filter((r) => r.account === first.account).length, of: list.length, zcashAddresses: zcashAddresses(all).length };
 }
 
-export interface ZcashRecord { height: number; publicInputs: number; publicOutputs: { zats: string }[] }
+export interface SwapRecord { deposit: string; zats: string; units: string; account: string; otherZcashAddresses: number }
+export interface SwapReceipt { status: string; swapDetails: { depositedAmount: string; amountOut: string }; quoteResponse: { quoteRequest: { originAsset: string; destinationAsset: string; recipient: string; refundTo?: string }; quote: { depositAddress: string } } }
+/** What the swap service says about one deposit address: the ZEC that came in, the USDT it became, and the account that got it. */
+export function readSwap(r: SwapReceipt): SwapRecord {
+  const { quoteRequest: ask, quote } = r.quoteResponse;
+  if (r.status !== "SUCCESS" || ask.originAsset !== ZEC || ask.destinationAsset !== USDT) throw new Error("This isn't a finished swap from ZEC to USDT");
+  return { deposit: quote.depositAddress, zats: r.swapDetails.depositedAmount, units: r.swapDetails.amountOut, account: ask.recipient, otherZcashAddresses: zcashAddresses(JSON.stringify(r)).filter((a) => a !== quote.depositAddress).length };
+}
+export async function fetchSwap(deposit: string): Promise<SwapReceipt> {
+  const r = await fetch(`${API}/status?depositAddress=${deposit}`, { signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error("The swap service didn't answer");
+  return (await r.json()) as SwapReceipt;
+}
+
+export interface ZcashRecord { height: number; publicInputs: number; publicOutputs: { zats: string; to: string | null }[] }
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+/** The public address an output pays (t1 or t3), or null for any other script. */
+export function publicAddress(script: Buffer): string | null {
+  const hex = script.toString("hex"), t1 = /^76a914([0-9a-f]{40})88ac$/.exec(hex)?.[1], t3 = /^a914([0-9a-f]{40})87$/.exec(hex)?.[1];
+  if (!t1 && !t3) return null;
+  const body = Buffer.from(t1 ? `1cb8${t1}` : `1cbd${t3}`, "hex"), sha = (b: Buffer) => createHash("sha256").update(b).digest();
+  let n = BigInt(`0x${Buffer.concat([body, sha(sha(body)).subarray(0, 4)]).toString("hex")}`), out = "";
+  for (; n > 0n; n /= 58n) out = BASE58[Number(n % 58n)] + out;
+  return out;
+}
 function varint(b: Buffer, i: number): [number, number] {
   let v = 0, m = 1;
   for (;;) { const c = b[i++]!; v += (c & 127) * m; if (c < 128) return [v, i]; m *= 128; }
@@ -73,8 +102,8 @@ export function readPublicPart(raw: Buffer): Omit<ZcashRecord, "height"> {
   const publicInputs = n;
   for (let k = 0; k < n; k++) { [len, i] = size(raw, i + 36); i += len + 4; }
   [n, i] = size(raw, i);
-  const publicOutputs: { zats: string }[] = [];
-  for (let k = 0; k < n; k++) { publicOutputs.push({ zats: raw.readBigUInt64LE(i).toString() }); [len, i] = size(raw, i + 8); i += len; }
+  const publicOutputs: ZcashRecord["publicOutputs"] = [];
+  for (let k = 0; k < n; k++) { const zats = raw.readBigUInt64LE(i).toString(); [len, i] = size(raw, i + 8); publicOutputs.push({ zats, to: publicAddress(raw.subarray(i, i + len)) }); i += len; }
   if (i > raw.length) throw new Error("Couldn't read the Zcash transaction");
   return { publicInputs, publicOutputs };
 }

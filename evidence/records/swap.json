@@ -1,0 +1,18 @@
+{
+ "status": "SUCCESS",
+ "swapDetails": {
+  "depositedAmount": "154700",
+  "amountOut": "1086033835780682622"
+ },
+ "quoteResponse": {
+  "quoteRequest": {
+   "originAsset": "nep141:zec.omft.near",
+   "destinationAsset": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+   "recipient": "31ffce2cb53195352b26c63a0e638a540fbe99b0c503dd972fa37eb71a3c71a6",
+   "refundTo": "31ffce2cb53195352b26c63a0e638a540fbe99b0c503dd972fa37eb71a3c71a6"
+  },
+  "quote": {
+   "depositAddress": "t1dQd8NQCK2FEq13m8NLF2ceorDKhpw1RaU"
+  }
+ }
+}

@@ -1,6 +1,11 @@
 {
   "approval": {
     "zats": "154700",
+    "units": "1086033835780682622",
+    "deposit": "t1dQd8NQCK2FEq13m8NLF2ceorDKhpw1RaU",
+    "at": "2026-12-23T06:50:08.000Z",
+    "seenAt": "2026-12-23T06:51:58.000Z",
+    "arrivedAt": "2026-12-23T06:52:28.000Z",
     "took": "2 min 44 s",
     "zcash": "192ca4884ecefe0381201a6280e5848d4fedf8d42a21053a5cd1de6e29c1e4e3"
   },

@@ -1,6 +1,9 @@
 {
   "name": "payhatch",
   "version": "0.1.0",
+  "description": "Pay a whole group in USDT. Nobody you pay can see your wallet.",
+  "homepage": "https://payhatch.vercel.app",
+  "repository": "github:promise-paula/payhatch",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +12,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "check": "pnpm lint --max-warnings=0 && pnpm typecheck && pnpm test"
+    "check": "pnpm lint --max-warnings=0 && pnpm typecheck && pnpm test",
+    "verify": "node evidence/verify.ts"
   },
   "dependencies": {
     "@noble/curves": "2.5.0",

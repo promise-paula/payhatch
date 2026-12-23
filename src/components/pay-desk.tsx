@@ -64,7 +64,7 @@ export function PayDesk() {
   const ready = list.length > 0 && list.length === written && written <= MAX_PEOPLE;
   // The price covers the lines that are finished. Only a finished list can be paid.
   const key = list.length > 0 && list.length <= MAX_PEOPLE ? list.map((p) => p.address + p.units).join() : "";
-  const write = (l: Line[]) => { setLines(l); saveDraft(toDraft(l)); setNote(null); };
+  const write = (l: Line[]) => { setLines(l); saveDraft(toDraft(l)); setNote(null); setSaid(""); }; // what was said about the old list no longer holds
 
   // A live price before any wallet is connected, and a fresh one while the list is being checked.
   useEffect(() => {
@@ -172,7 +172,7 @@ export function PayDesk() {
 
   // Moving on is never blocked silently: it goes to the first thing that needs fixing.
   const review = () => {
-    if (ready && !badPrice) { setStep("review"); setNote(null); return; }
+    if (ready && !badPrice) { setStep("review"); setNote(null); setSaid(""); return; }
     setSeen(Object.fromEntries(lines.map((l) => [l.id, { address: true, amount: true }])));
     const at = checked.findIndex((c) => c.address || c.amount), to = at >= 0 ? fieldId(lines[at]!.id, checked[at]!.address ? "address" : "amount") : written > MAX_PEOPLE ? "too-many" : written ? "price-problem" : fieldId(lines[0]!.id, "name");
     if (!written) setNote({ text: "Add at least one person first.", bad: true });

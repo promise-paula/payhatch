@@ -1,0 +1,6 @@
+{
+  "name": "Payhatch",
+  "thesis": "Pay a whole group in USDT. Nobody you pay can see your wallet.",
+  "lede": "Write who gets what. Approve one private ZEC payment in Noir Wallet. Each person receives the exact USDT on BNB Chain, sent by a swap contract instead of you.",
+  "themeColor": "#b9d3c2"
+}
